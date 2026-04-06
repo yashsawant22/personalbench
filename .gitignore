@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.env
+*.db
+results/
+data/raw/
+.DS_Store
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+.claude/
