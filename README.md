@@ -13,6 +13,8 @@ leakage, or measure memory and preferences.
 Python 3.10–3.12 is supported.
 
 ```bash
+git clone https://github.com/yashsawant22/personalbench.git
+cd personalbench
 python -m venv .venv
 .venv/bin/pip install -e '.[eval]'
 .venv/bin/personalbench verify-install
@@ -20,11 +22,12 @@ python -m venv .venv
 
 `verify-install` runs preparation, offline scoring, baseline comparison, and report regeneration
 against bundled synthetic data. It does not use the network or load a model checkpoint. `uv.lock`
-contains the exact development and reproduction environment.
+contains the exact development environment.
 
 ## Prepare private writing
 
-Create a flat corpus with at least five UTF-8 files in each split:
+Keep private writing outside the repository or under its ignored `data/` directory. Create a flat
+corpus with at least five UTF-8 files in each split:
 
 ```text
 maya-writing/
@@ -36,6 +39,9 @@ maya-writing/
     └── ...
 ```
 
+Folder inputs use each filename stem as its document ID. Stems must be unique across both splits;
+for example, do not place `writing-001.txt` in both `profile/` and `reference/`.
+
 Then freeze it:
 
 ```bash
@@ -43,9 +49,12 @@ personalbench prepare maya-writing --output maya.bundle
 personalbench prompts maya.bundle --output prompts.jsonl
 ```
 
-Preparation downloads the pinned `google/flan-t5-base` revision on first use. `maya.bundle/private/`
-contains the writing and should remain private. `prompts.jsonl` contains only case IDs and neutral
-topic prompts, so the same bundle can evaluate multiple twin versions.
+Preparation downloads `meta-llama/Llama-3.2-3B-Instruct` on first use. Accept the model's access
+terms on Hugging Face and authenticate locally with `hf auth login` before preparing a bundle. The
+command reports whether generation uses CUDA, Apple MPS, or CPU; CPU preparation can take several
+minutes. `maya.bundle/private/` contains the writing and should remain private. `prompts.jsonl`
+contains only case IDs and neutral topic prompts, so the same bundle can evaluate multiple twin
+versions.
 
 Canonical JSONL input is also accepted:
 
@@ -60,6 +69,9 @@ Answers can be collected elsewhere and saved as JSONL:
 ```json
 {"case_id":"case_0001","output":"Twin response..."}
 ```
+
+Include every exported case exactly once. Case IDs must match `prompts.jsonl`, outputs must be
+non-empty strings, and each JSON object must occupy one line. Encode paragraph breaks as `\n`.
 
 Or call an OpenAI-compatible endpoint with a YAML file:
 
@@ -101,4 +113,29 @@ artifact hashes and rebuilds the two report files without inference or embedding
 LUAR 5v5 is primary. LUAR 1v5, function words, punctuation, sentence length, vocabulary richness,
 and ROUGE are diagnostics; ROUGE is content overlap, not style likeness.
 
-Research and paper reproduction commands remain in [REPRODUCE.md](REPRODUCE.md).
+The headline comparisons use the same frozen five-document profile embedding:
+
+- Twin likeness compares it with one embedding of five twin answers.
+- Human ceiling compares it with one embedding of five held-out writings by the same person.
+- Cross-author calibration compares it with 50 precomputed embeddings, each built from five
+  documents by an unrelated Blog Authorship Corpus author. Raw calibration writing is not packaged.
+
+## Paper and citation
+
+PersonalBench accompanies [Theory-Grounded Evaluation Exposes the Authorship Gap in LLM
+Personalization](https://arxiv.org/abs/2604.26460), accepted at the 1st Workshop on Combining
+Theory and Benchmarks at ICML 2026.
+
+```bibtex
+@article{sawant2026theory,
+  title={Theory-Grounded Evaluation Exposes the Authorship Gap in LLM Personalization},
+  author={Sawant, Yash Ganpat},
+  journal={arXiv preprint arXiv:2604.26460},
+  year={2026}
+}
+```
+
+## License
+
+PersonalBench source code is available under the [MIT License](LICENSE). Models, checkpoints, and
+datasets retain their respective upstream terms.

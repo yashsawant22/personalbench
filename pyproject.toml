@@ -5,9 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "personalbench"
 version = "0.1.0"
-description = "A multi-dimensional benchmark for evaluating LLM personalization methods"
+description = "A local benchmark for comparing a digital twin with a person's writing style"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
     {name = "Yash Ganpat Sawant", email = "sawantyash13@gmail.com"},
@@ -35,18 +36,9 @@ eval = [
 ]
 dev = [
     "personalbench[eval]",
-    "bert-score>=0.3.13",
     "build>=1.2",
-    "datasets>=2.18",
-    "ipython>=8.0",
-    "jsonlines>=4.0",
-    "jupyter>=1.0",
-    "pandas>=2.0",
     "pytest>=7.0",
     "ruff>=0.4",
-    "scikit-learn>=1.3",
-    "sentence-transformers>=2.7",
-    "tqdm>=4.66",
 ]
 
 [project.scripts]
@@ -60,13 +52,18 @@ Issues = "https://github.com/yashsawant22/personalbench/issues"
 [tool.hatch.build.targets.wheel]
 packages = ["src/personalbench"]
 
+[tool.hatch.build]
+exclude = [
+    "/.venv*",
+    "/scripts",
+]
+
 [tool.hatch.build.targets.sdist]
 include = [
     "src/personalbench",
     "tests",
+    "LICENSE",
     "README.md",
-    "REPRODUCE.md",
-    "release-manifest-v1.json",
     "pyproject.toml",
     "uv.lock",
 ]

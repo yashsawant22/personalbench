@@ -4,6 +4,7 @@ __pycache__/
 dist/
 build/
 .venv/
+.venv-test/
 .env
 *.db
 results/
