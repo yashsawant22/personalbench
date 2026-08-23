@@ -6,10 +6,6 @@ using BERTScore, ROUGE, and embedding-based methods.
 
 from __future__ import annotations
 
-from bert_score import score as bert_score
-from rouge_score import rouge_scorer
-
-
 def compute_bertscore(
     references: list[str],
     candidates: list[str],
@@ -25,11 +21,15 @@ def compute_bertscore(
     Returns:
         Dict with precision, recall, f1 averages.
     """
-    P, R, F1 = bert_score(candidates, references, model_type=model_type, verbose=False)
+    from bert_score import score as bert_score
+
+    precision, recall, f1 = bert_score(
+        candidates, references, model_type=model_type, verbose=False
+    )
     return {
-        "bertscore_precision": P.mean().item(),
-        "bertscore_recall": R.mean().item(),
-        "bertscore_f1": F1.mean().item(),
+        "bertscore_precision": precision.mean().item(),
+        "bertscore_recall": recall.mean().item(),
+        "bertscore_f1": f1.mean().item(),
     }
 
 
@@ -43,6 +43,8 @@ def compute_rouge(references: list[str], candidates: list[str]) -> dict[str, flo
     Returns:
         Dict with ROUGE-1, ROUGE-2, ROUGE-L f-measure averages.
     """
+    from rouge_score import rouge_scorer
+
     scorer = rouge_scorer.RougeScorer(["rouge1", "rouge2", "rougeL"], use_stemmer=True)
 
     scores = {"rouge1": [], "rouge2": [], "rougeL": []}
